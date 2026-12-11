@@ -1,0 +1,10 @@
+{
+  "name": "Girasol Tienda Naturista",
+  "short_name": "Girasol",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#fbf9f4",
+  "theme_color": "#24382a",
+  "lang": "es-CO",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,40 @@
+# Despliegue gratuito: servicio web Free de Render + base PostgreSQL gratuita externa (Neon).
+# DATABASE_URL se pega a mano al crear el Blueprint (cadena "directa" de Neon, con sslmode=require).
+services:
+  - type: web
+    name: girasol
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_TIMEZONE
+        value: America/Bogota
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: DATABASE_URL
+        sync: false
+      # Casilla «Soy humano» de la tienda (Cloudflare Turnstile, gratis). Opcional: sin estas dos claves,
+      # la tienda igual usa el campo trampa, el pase con hora y los límites de pedidos.
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      # Aviso de cada pedido nuevo. Correo (Resend, gratis): RESEND_API_KEY y ORDER_NOTIFY_EMAIL.
+      # WhatsApp (CallMeBot, gratis): CALLMEBOT_PHONE y CALLMEBOT_APIKEY. Cada uno es opcional.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ORDER_NOTIFY_EMAIL
+        sync: false
+      - key: CALLMEBOT_PHONE
+        sync: false
+      - key: CALLMEBOT_APIKEY
+        sync: false
+      # Telegram (gratis): TELEGRAM_BOT_TOKEN (de @BotFather) y TELEGRAM_CHAT_ID
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
