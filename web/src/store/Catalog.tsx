@@ -20,7 +20,7 @@ export function Skeleton() {
 }
 
 const SORTS: Record<string, [string, (a: Product, b: Product) => number]> = {
-  relevancia: ['Recomendados', (a, b) => Number(b.in_stock) - Number(a.in_stock) || Number(b.featured) - Number(a.featured) || b.sold - a.sold || a.name.localeCompare(b.name, 'es')],
+  relevancia: ['Recomendados', (a, b) => Number(b.in_stock || !!b.ask_price) - Number(a.in_stock || !!a.ask_price) || Number(b.featured) - Number(a.featured) || b.sold - a.sold || a.name.localeCompare(b.name, 'es')],
   vendidos: ['Más vendidos', (a, b) => b.sold - a.sold],
   menor: ['Precio: menor a mayor', (a, b) => a.price - b.price],
   mayor: ['Precio: mayor a menor', (a, b) => b.price - a.price],
@@ -46,7 +46,7 @@ export default function Catalog({ offers = false }: { offers?: boolean }) {
     if (!products) return null;
     const k = norm(q.trim());
     return base
-      .filter((p) => (!need || p.needs.includes(need)) && (!brand || p.brand === brand) && p.price <= max && (!stockOnly || p.in_stock)
+      .filter((p) => (!need || p.needs.includes(need)) && (!brand || p.brand === brand) && p.price <= max && (!stockOnly || p.in_stock || p.ask_price)
         && (!k || norm(`${p.name} ${p.brand} ${p.presentation} ${p.description} ${p.benefits}`).includes(k)))
       .sort(SORTS[sort]?.[1] ?? SORTS.relevancia[1]);
   }, [products, base, need, brand, q, max, sort, stockOnly]);

@@ -4,7 +4,7 @@ import { api } from '../api';
 export interface Product {
   id: number; slug: string; name: string; brand: string; category_id: number | null; presentation: string; description: string;
   benefits: string; usage: string; ingredients: string; warnings: string; invima: string; needs: string[]; badges: string[];
-  price: number; compare_price: number | null; in_stock: boolean; stock: number; featured: boolean; sold: number; photo: string | null; created_at: string;
+  price: number; compare_price: number | null; ask_price?: boolean; in_stock: boolean; stock: number; featured: boolean; sold: number; photo: string | null; created_at: string;
 }
 export interface Category { id: number; name: string; slug: string; icon: string; count: number }
 export interface StoreConfig {

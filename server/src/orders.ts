@@ -73,6 +73,7 @@ export async function createOrder(tx: Tx, input: OrderInput, settings: Settings,
   const ids = [...qtyBy.keys()];
   const { rows: prods } = await tx.query('SELECT id, name, brand, price, avg_cost, ref_cost, active, draft FROM products WHERE id = ANY($1)', [ids]);
   if (prods.length !== ids.length || prods.some((p) => !p.active || p.draft)) throw badRequest('Uno de los productos ya no está disponible. Actualiza la página.', 'product_unavailable');
+  if (input.source === 'web' && prods.some((p) => Number(p.price) <= 0)) throw badRequest('Uno de los productos no tiene precio todavía: pregúntanos por WhatsApp.', 'no_price');
   const lines = prods.map((p) => ({
     product_id: p.id as number, name: p.name as string, brand: p.brand as string, qty: qtyBy.get(p.id)!, unit_price: Number(p.price), unit_cost: costOf(p),
   }));

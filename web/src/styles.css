@@ -635,3 +635,7 @@ input[hidden] { display: none !important; }
 .demo-note p { margin: .2rem 0 0; }
 .qr-set .row-btns { align-items: center; }
 .qr-set .row-btns .btn { margin: 0; }
+/* Productos sin precio todavía: se pregunta por WhatsApp */
+.p-price .ask { font-size: .9rem; font-weight: 600; color: var(--leaf, #2f5a35); }
+.pdp-price .ask { font-size: 1.35rem; font-weight: 600; color: var(--leaf, #2f5a35); }
+.add-btn.wa-add { background: #25d366; color: #fff; text-decoration: none; }

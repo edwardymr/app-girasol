@@ -31,7 +31,7 @@ export default function ProductPage() {
   if (err) return <div className="wrap narrow center"><p className="empty">{err}</p><Link className="btn" to="/tienda">Ver todos los productos</Link></div>;
   if (!p) return <div className="wrap"><div className="pdp skeleton-pdp" /></div>;
   const cat = config?.categories.find((c) => c.id === p.category_id);
-  const related = (products ?? []).filter((x) => x.id !== p.id && x.in_stock && (x.category_id === p.category_id || x.needs.some((n) => p.needs.includes(n)))).slice(0, 4);
+  const related = (products ?? []).filter((x) => x.id !== p.id && (x.in_stock || x.ask_price) && (x.category_id === p.category_id || x.needs.some((n) => p.needs.includes(n)))).slice(0, 4);
   const off = discountPct(p);
   const tabs: [string, string, string][] = ([
     ['descripcion', 'Descripción', p.description], ['beneficios', 'Beneficios', p.benefits], ['uso', 'Modo de uso', p.usage],
@@ -45,7 +45,7 @@ export default function ProductPage() {
       <div className="pdp">
         <div className="pdp-img">
           <ProductImage p={p} />
-          {!p.in_stock && <span className="tag tag-out">Agotado</span>}
+          {!p.in_stock && !p.ask_price && <span className="tag tag-out">Agotado</span>}
           {p.in_stock && off > 0 && <span className="tag tag-sale">−{off}%</span>}
         </div>
         <div className="pdp-info">
@@ -59,10 +59,15 @@ export default function ProductPage() {
             </div>
           )}
           <div className="pdp-price">
-            <b>{fmtMoney(p.price)}</b>
+            {p.ask_price ? <span className="ask">Precio por confirmar</span> : <b>{fmtMoney(p.price)}</b>}
             {off > 0 && <><s>{fmtMoney(p.compare_price)}</s><span className="save">Ahorras {fmtMoney((p.compare_price ?? 0) - p.price)}</span></>}
           </div>
-          {p.in_stock ? (
+          {p.ask_price ? (
+            <>
+              <p className="muted">Escríbenos y te contamos el precio y si lo tenemos disponible para entrega hoy.</p>
+              {wa && <a className="btn wa block" href={waLink(wa, `Hola Girasol, ¿qué precio tiene ${p.name}${p.presentation ? ` (${p.presentation})` : ''}?`)} target="_blank" rel="noreferrer">Preguntar el precio por WhatsApp</a>}
+            </>
+          ) : p.in_stock ? (
             <>
               <p className={`stock-line${p.stock <= 3 ? ' low' : ''}`}><span className="dot" />{p.stock <= 3 ? `¡Últimas ${p.stock} unidades!` : 'Disponible para entrega inmediata'}</p>
               <div className="pdp-buy">

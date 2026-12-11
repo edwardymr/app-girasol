@@ -28,7 +28,7 @@ Mismo esquema que app-farmacia y misaromas: React + Vite, Node + Fastify, Postgr
 4. En Más → Tienda en línea revisar WhatsApp, dirección, horario, datos de transferencia y tarifas por localidad.
 
 La base de datos se crea sola al arrancar (carpeta `server/migrations`) con las 9 categorías, la dirección, el horario, el QR de pagos
-y 12 productos de ejemplo (se quitan en Productos → «Quitar ejemplos»).
+y los 7 primeros productos con foto (sin precio: salen con «Consulta el precio» hasta ponérselo en el panel).
 
 ## Pruebas
 

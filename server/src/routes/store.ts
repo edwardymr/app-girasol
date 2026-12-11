@@ -21,7 +21,7 @@ export function publicProduct(p: any) {
   return {
     id: p.id, slug: p.slug, name: p.name, brand: p.brand, category_id: p.category_id, presentation: p.presentation, description: p.description,
     benefits: p.benefits, usage: p.usage, ingredients: p.ingredients, warnings: p.warnings, invima: p.invima, needs: p.needs ?? [], badges: p.badges ?? [],
-    price: Number(p.price), compare_price: n(p.compare_price), in_stock: Number(p.stock) > 0, stock: Number(p.stock),
+    price: Number(p.price), compare_price: n(p.compare_price), ask_price: Number(p.price) === 0, in_stock: Number(p.stock) > 0 && Number(p.price) > 0, stock: Number(p.stock),
     featured: p.featured, sold: Number(p.sold ?? 0), photo: photoUrl(p), created_at: p.created_at,
   };
 }

@@ -6,7 +6,7 @@ import { minLocalRate, useStore, type Product, type StoreConfig } from './data';
 import { ProductImage } from './ProductCard';
 
 export function bestSellers(products: Product[]) {
-  return [...products].filter((p) => p.in_stock).sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold || a.name.localeCompare(b.name, 'es'));
+  return [...products].filter((p) => p.in_stock || p.ask_price).sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold || a.name.localeCompare(b.name, 'es'));
 }
 
 export function Perks({ config }: { config: StoreConfig | null }) {
@@ -26,11 +26,11 @@ export function Perks({ config }: { config: StoreConfig | null }) {
 export default function Home() {
   const { products, config } = useStore();
   const best = products ? bestSellers(products).slice(0, 8) : null;
-  const hero = (products ?? []).filter((p) => p.photo && p.in_stock).sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold).slice(0, 2);
+  const hero = (products ?? []).filter((p) => p.photo && (p.in_stock || p.ask_price)).sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold).slice(0, 2);
   const cats = (config?.categories ?? []).filter((c) => c.count > 0 || !products?.length);
   const needs = Object.entries(NEEDS).filter(([k]) => !products?.length || products.some((p) => p.needs.includes(k)));
   const offers = (products ?? []).filter((p) => p.in_stock && p.compare_price && p.compare_price > p.price).slice(0, 4);
-  const fresh = products && products.length > 10 ? [...products].filter((p) => p.in_stock).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 4) : [];
+  const fresh = products && products.length > 10 ? [...products].filter((p) => p.in_stock || p.ask_price).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 4) : [];
   const wa = config?.whatsapp;
   return (
     <>
