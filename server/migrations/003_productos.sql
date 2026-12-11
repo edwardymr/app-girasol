@@ -1,7 +1,17 @@
 -- Primeros productos reales de Girasol (fotos que mandó jersson, recortadas con fondo blanco).
 -- Sin precio ni cantidad todavía: en la tienda salen con «Consulta el precio» y botón de WhatsApp
 -- hasta que se les ponga precio y cantidad en Administración → Productos. No se cargan en la base de pruebas.
-ALTER TABLE products ADD COLUMN is_demo boolean NOT NULL DEFAULT false;
+-- Si antes se publicó la versión con productos de ejemplo, la columna ya existe y esos ejemplos se quitan aquí.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
+
+DELETE FROM price_history WHERE product_id IN (SELECT id FROM products p WHERE p.is_demo
+  AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id=p.id) AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id=p.id));
+DELETE FROM product_lots WHERE product_id IN (SELECT id FROM products p WHERE p.is_demo
+  AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id=p.id) AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id=p.id));
+DELETE FROM products p WHERE p.is_demo
+  AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id=p.id) AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id=p.id)
+  AND NOT EXISTS (SELECT 1 FROM purchase_lines WHERE product_id=p.id);
+UPDATE products SET active=false, featured=false, is_demo=false WHERE is_demo;
 
 DO $$
 BEGIN
