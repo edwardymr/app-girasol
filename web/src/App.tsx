@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { api, type User } from './api';
 import { CartProvider } from './cart';
 import AdminHome, { Login } from './admin/Home';
+import Social from './admin/Social';
 import More, { Categories, ChangePassword, Customers, Expiring, StoreSettings, Users } from './admin/More';
 import Orders, { NewOrder, OrderDetail } from './admin/Orders';
 import Products, { ProductEdit } from './admin/Products';
@@ -54,6 +55,7 @@ function Admin() {
       <Route path="gastos" element={only(<Expenses user={user} />)} />
       <Route path="clientes" element={only(<Customers user={user} />)} />
       <Route path="configuracion" element={only(<StoreSettings user={user} />)} />
+      <Route path="redes" element={only(<Social user={user} />)} />
       <Route path="usuarios" element={only(<Users user={user} />)} />
       <Route path="clave" element={<ChangePassword user={user} />} />
       <Route path="mas" element={<More user={user} onLogout={logout} />} />

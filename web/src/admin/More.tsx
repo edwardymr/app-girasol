@@ -15,6 +15,7 @@ export default function More({ user, onLogout }: { user: User; onLogout: () => v
         {admin && <Link to="/admin/vencimientos" className="menu-item"><b>Vencimientos</b><span>Lo que vence pronto y lo vencido</span></Link>}
         {admin && <Link to="/admin/resumen" className="menu-item"><b>Resumen</b><span>Ventas, ganancia, gastos e inventario</span></Link>}
         {admin && <Link to="/admin/configuracion" className="menu-item"><b>Tienda, envíos y pagos</b><span>WhatsApp, local, domicilios por localidad, envíos nacionales</span></Link>}
+        {admin && <Link to="/admin/redes" className="menu-item"><b>Redes y WhatsApp</b><span>Textos listos, enlaces y catálogo para Meta</span></Link>}
         {admin && <Link to="/admin/categorias" className="menu-item"><b>Categorías</b><span>Las secciones de la tienda</span></Link>}
         {admin && <Link to="/admin/clientes" className="menu-item"><b>Clientes</b><span>Quién te ha comprado y cuánto</span></Link>}
         {admin && <Link to="/admin/gastos" className="menu-item"><b>Gastos</b><span>Arriendo, servicios, domicilios, publicidad</span></Link>}

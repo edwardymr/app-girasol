@@ -174,4 +174,15 @@ describe('Girasol tienda naturista', () => {
     expect((await admin.post('/api/products/remove-demo')).body).toEqual({ deleted: 1, hidden: 0 });
     expect((await admin.get(`/api/products/${te}`)).body.active).toBe(false);
   });
+
+  it('catálogo para Meta: solo productos publicados con precio y foto', async () => {
+    const r = await ctx.app.inject({ method: 'GET', url: '/feed/meta.csv', headers: { host: 'girasol.test', 'x-forwarded-proto': 'https' } });
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['content-type']).toContain('text/csv');
+    const lines = r.body.trim().split('\n');
+    expect(lines[0]).toBe('id,title,description,availability,condition,price,sale_price,link,image_link,brand,product_type');
+    const { rows } = await ctx.app.db.query('SELECT count(*)::int AS c FROM products WHERE active AND NOT draft AND price > 0 AND photo IS NOT NULL');
+    expect(lines.length - 1).toBe(rows[0].c);
+    for (const l of lines.slice(1)) { expect(l).toContain(' COP'); expect(l).toContain('https://girasol.test/producto/'); }
+  });
 });

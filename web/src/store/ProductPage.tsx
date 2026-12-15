@@ -91,6 +91,11 @@ export default function ProductPage() {
             <li><span className="ico">{Ico.billete}</span><div><b>Paga al recibir</b> en efectivo o por transferencia</div></li>
             <li><span className="ico">{Ico.pin}</span><div><b>Envíos a toda Colombia</b> desde {fmtMoney(config?.national_main_rate ?? 15000)}</div></li>
           </ul>
+          <button type="button" className="share-btn" onClick={async () => {
+            const url = window.location.href; const text = `${p.name} en Girasol Tienda Naturista`;
+            if (navigator.share) { try { await navigator.share({ title: p.name, text, url }); } catch { /* cancelado */ } }
+            else window.open(`https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}`, '_blank', 'noopener');
+          }}>↗ Compartir este producto</button>
           {tabs.length > 0 && (
             <div className="pdp-tabs">
               <div className="tab-row" role="tablist">

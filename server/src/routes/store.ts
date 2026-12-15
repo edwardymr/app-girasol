@@ -142,6 +142,34 @@ export async function imageRoutes(app: FastifyInstance) {
     reply.header('Cache-Control', Number(m[2]) === rows[0].photo_version ? 'public, max-age=31536000, immutable' : 'no-cache');
     return reply.send(rows[0].photo);
   });
+  /**
+   * Catálogo para Meta (Facebook, Instagram y WhatsApp): Commerce Manager lo lee solo cada día desde esta dirección.
+   * Solo productos publicados, con precio y con foto. Formato CSV con los campos que pide Meta.
+   */
+  app.get('/feed/meta.csv', async (req, reply) => {
+    const proto = String(req.headers['x-forwarded-proto'] ?? req.protocol).split(',')[0].trim();
+    const base = `${proto}://${req.headers['x-forwarded-host'] ?? req.headers.host}`;
+    const { rows } = await app.db.query(
+      `SELECT p.id, p.slug, p.name, p.brand, p.presentation, p.description, p.price, p.compare_price, p.stock, p.photo_version, c.name AS category
+         FROM products p LEFT JOIN categories c ON c.id=p.category_id
+        WHERE p.active AND NOT p.draft AND p.price > 0 AND p.photo IS NOT NULL ORDER BY p.name`);
+    const esc = (v: unknown) => { const t = String(v ?? '').replace(/\s+/g, ' ').trim(); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const money = (v: unknown) => `${Math.round(Number(v))} COP`;
+    const head = ['id', 'title', 'description', 'availability', 'condition', 'price', 'sale_price', 'link', 'image_link', 'brand', 'product_type'];
+    const lines = rows.map((p) => {
+      const onSale = p.compare_price && Number(p.compare_price) > Number(p.price);
+      const title = p.presentation ? `${p.name} ${p.presentation}` : p.name;
+      return [
+        `girasol-${p.id}`, title.slice(0, 150), (p.description || title).slice(0, 9999), Number(p.stock) > 0 ? 'in stock' : 'out of stock', 'new',
+        money(onSale ? p.compare_price : p.price), onSale ? money(p.price) : '', `${base}/producto/${p.slug}`,
+        `${base}/img/p/${p.id}-${p.photo_version}.jpg`, p.brand || 'Girasol', p.category ?? '',
+      ].map(esc).join(',');
+    });
+    reply.header('Content-Type', 'text/csv; charset=utf-8');
+    reply.header('Cache-Control', 'public, max-age=900');
+    return reply.send([head.join(','), ...lines].join('\n') + '\n');
+  });
+
   app.get('/img/:file', async (req, reply) => {
     const m = /^qr-(\d+)\.jpg$/.exec(String((req.params as any).file));
     if (!m) return reply.status(404).send();
